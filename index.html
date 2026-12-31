@@ -2,152 +2,108 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f5d8a">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<title>Planner phone: sharing test</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
+<title>Planner</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f4f7;color:#1d2433;font:16px/1.45 "Segoe UI",Roboto,system-ui,sans-serif}
-header{background:#2f5d8a;color:#fff;padding:18px 20px}
-h1{margin:0;font-size:20px}
-main{max-width:520px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
-section{background:#fff;border-radius:16px;padding:16px}
-p{margin:0 0 12px}
-button{width:100%;min-height:50px;border:0;border-radius:14px;background:#1f5fae;color:#fff;font:inherit;font-size:17px;font-weight:650;cursor:pointer}
-button.sec{background:#fff;color:#1f5fae;border:1px solid #b4bbc9}
-button:disabled{opacity:.55}
-ol{list-style:none;margin:0;padding:0}
-li{display:flex;gap:12px;padding:10px 0;border-top:1px solid #e2e5ec}
-li:first-child{border:0}
-li b{flex:none;width:56px;color:#5b6375}
-li.ok b{color:#22693f} li.bad b{color:#a3352b}
-[hidden]{display:none}
-small{white-space:pre-line}
-#msg{font-weight:600}#msg:empty{display:none}
-input{width:100%;min-height:48px;border:1px solid #8a93a5;border-radius:12px;padding:0 12px;font:inherit;margin:4px 0 12px}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f4f7;border-radius:10px;padding:12px;margin:0 0 12px;font:15px/1.45 inherit}
-button+button{margin-top:10px}
-code{display:block;overflow-wrap:anywhere;background:#f3f4f7;border-radius:10px;padding:12px;font-size:15px;margin-bottom:12px}
-small{display:block;overflow-wrap:anywhere;color:#5b6375;margin-top:8px}
+html,body{height:100%}
+body{margin:0;background:#f3f4f7;color:#1d2433;font:16px/1.4 "Segoe UI",Roboto,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #7fb0e6;outline-offset:1px}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+.top{background:#2f5d8a;color:#fff;flex:none;padding:calc(10px + env(safe-area-inset-top)) 8px 10px}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:0 10px;min-height:32px;gap:10px}
+.bar b{font-size:14px}
+#status{display:flex;align-items:center;gap:7px;font-size:13px;color:#dbe7f3;min-height:36px;text-align:right}
+#status i{width:9px;height:9px;border-radius:50%;background:#6ee7a8;flex:none}
+#status.wait i{background:#ffd166}#status.bad i{background:#ff9b8f}
+.nav{display:flex;align-items:center;justify-content:space-between}
+.nav>div{text-align:center;min-width:0}
+.nav h1{font-size:20px;font-weight:650}.nav p{font-size:13px;color:#dbe7f3}
+.ib{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+main{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px;overscroll-behavior:contain}
+.tabs{flex:none;display:flex;gap:6px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e2e5ec}
+.tabs button{flex:1;min-height:48px;border-radius:12px;font-size:15px;font-weight:650;color:#5b6375}
+.tabs [aria-current=page]{background:#dce8f5;color:#1f4d79}
+.card{width:100%;text-align:left;border-radius:16px;background:var(--b);padding:13px 16px;display:flex;gap:14px;flex:none}
+.card .p{flex:none;width:44px}.card .p b{display:block;font-size:17px}.card .p span{font-size:13px;color:#3d4659}
+.card .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.card .c{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;color:var(--e)}
+.card .c small{font-weight:400;color:#3d4659;font-size:13px}
+.card .n{font-size:16px;font-weight:600;line-height:1.3}
+.card .s{font-size:14px;line-height:1.35;color:#3d4659;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.card.free{background:#f9fafc;color:#5b6375}
+.card.over{opacity:.62}
+.go{font-size:15px;font-weight:650;color:var(--e)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips:empty{display:none}
+.chip{font-size:12px;font-weight:650;background:rgba(255,255,255,.78);color:#1d2433;border-radius:6px;padding:2px 8px}
+.chip.now{background:#1d2433;color:#fff}
+.info{background:#fff;border-radius:14px;padding:11px 14px;font-size:15px;text-align:left;width:100%;white-space:pre-line;flex:none;overflow-wrap:anywhere}
+.info b{display:block;font-size:13px;color:#5b6375}
+.grid{display:grid;grid-template-columns:24px repeat(var(--n,5),minmax(0,1fr));gap:5px;flex:none}
+.grid .h{min-height:48px;line-height:1.2;text-align:center}.grid .h span{display:block;font-size:13px;color:#5b6375}.grid .h b{font-size:17px}.grid .h.on b{background:#2f5d8a;color:#fff;border-radius:8px;padding:0 7px}
+.grid .l{align-self:center;font-size:13px;font-weight:650;color:#5b6375}
+.cell{height:104px;border-radius:10px;background:var(--b,#f9fafc);padding:7px 6px;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;overflow:hidden;overflow-wrap:anywhere}
+.cell b{font-size:13.5px;line-height:1.2;color:var(--e)}.cell .n{font-size:12.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cell .chips{margin-top:auto;gap:3px}.cell .chip{font-size:11px;padding:1px 5px}
+.cell.sel{box-shadow:inset 0 0 0 3px var(--e)}
+.plus{color:var(--e);font-weight:650;font-size:13px}
+.add{display:grid;grid-template-columns:1fr auto;gap:8px;flex:none}
+.in{width:100%;border:1px solid #8f98aa;border-radius:10px;background:#fff;font-size:16px;font-weight:400;color:#1d2433;padding:11px 12px;min-height:46px}
+textarea.in{resize:none;display:block}
+.btn{min-height:46px;border-radius:12px;background:#1f5fae;color:#fff;font-weight:650;padding:0 18px}
+.btn.big{width:100%;min-height:52px;font-size:17px;border-radius:14px}
+.btn.sec{background:#fff;color:#1f5fae;border:1px solid #b4bbc9}
+.btn:disabled{opacity:.5}
+.task{display:flex;align-items:center;background:#fff;border-radius:12px;flex:none;min-height:54px}
+.task .tick{width:52px;height:54px;display:flex;align-items:center;justify-content:center;flex:none}
+.task .tick i{width:24px;height:24px;border:2px solid #7b8498;border-radius:7px;display:flex;align-items:center;justify-content:center;font-style:normal;color:#fff;font-size:16px;line-height:1}
+.task .tick[aria-checked=true] i{background:#1f5fae;border-color:#1f5fae}
+.task .x{flex:1;text-align:left;padding:8px 14px 8px 0;min-height:54px;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.task .x small{display:block;font-size:13px;color:#5b6375}.task .x small.late{color:#a3352b;font-weight:650}
+.task.done .x{color:#5b6375;text-decoration:line-through}
+#sheet{position:fixed;inset:0;background:#f3f4f7;display:flex;flex-direction:column;z-index:5}
+.sh{flex:none;background:var(--b,#dce8f5);padding:calc(14px + env(safe-area-inset-top)) 10px 12px 18px;display:flex;align-items:center;gap:8px}
+.sh div{flex:1;min-width:0}.sh h2{font-size:22px}.sh p{font-size:14px;color:#3d4659}.sh .ib{background:rgba(255,255,255,.7)}
+.sb{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:15px}
+.sf{flex:none;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e2e5ec}
+.sb label,.lab{font-size:13px;font-weight:650;color:#3d4659;display:flex;flex-direction:column;gap:6px}
+.pick{display:flex;align-items:center;background:var(--b);border-radius:12px;padding:8px 4px 8px 14px;gap:8px}
+.pick span{flex:1;overflow-wrap:anywhere}.pick button{min-height:46px;padding:0 12px;color:var(--e);font-weight:650;font-size:14px}
+.opt{width:100%;text-align:left;min-height:50px;border:1px solid #dfe3ec;border-radius:12px;background:#fff;font-size:15px;line-height:1.3;padding:8px 14px}
+.tog{display:flex;gap:8px}.tog button{flex:1;min-height:48px;border-radius:12px;border:1px solid #8f98aa;background:#fff;font-size:15px;font-weight:650}
+.tog [aria-pressed=true]{background:#2f5d8a;border-color:#2f5d8a;color:#fff}
+.held{background:#fff4dc;border-radius:12px;padding:10px 14px;font-size:14px}
+.q{font-size:14px;color:#5b6375}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));background:#1d2433;color:#fff;border-radius:12px;padding:12px 16px;font-size:14.5px;z-index:9;max-width:440px;margin:0 auto}
+.start{max-width:480px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:14px;padding:8px 4px}
+.start h2{font-size:22px}
+.err{color:#a3352b;font-weight:600;overflow-wrap:anywhere}
+@media(min-width:900px){
+  #body{flex:1;min-height:0;display:flex}#body main{flex:1}
+  #side{width:372px;flex:none;border-left:1px solid #dfe3ec;display:flex;flex-direction:column;position:relative;min-height:0}
+  body:not(.setup) .tabs{display:none}
+  .grid{grid-template-columns:40px repeat(var(--n,5),minmax(0,1fr));gap:8px}.cell{height:auto;min-height:118px;padding:10px 12px}.cell b{font-size:16px}.cell .n{font-size:13.5px;-webkit-line-clamp:4}.cell .chip{font-size:12px}
+  #sheet{position:absolute;inset:0}
+  .sh{padding-top:14px}
+}
+@media(max-width:899px){#body{flex:1;min-height:0;display:flex;flex-direction:column}#side{display:contents}#side>main{display:none}}
 </style>
 </head>
 <body>
-<header><h1>Planner phone: sharing test</h1></header>
-<main>
-<section>
-<p>This checks that notes can go from the phone to the laptop and back, through one shared OneDrive folder. Use it with the new planner account, <strong>not your normal one</strong>. Don't put lessons or pupil data in the test file. (Test version 6)</p>
-<label for="link">Link to the shared folder</label>
-<input id="link" type="url" inputmode="url" autocomplete="off" placeholder="Paste the link here">
-<button id="go">Sign in with the planner account</button>
-<small>Microsoft will ask for permission to all the files that account can open. For the new account, that is its own empty OneDrive and this one shared folder.</small>
-</section>
-<section aria-live="polite">
-<ol>
-<li id="s1"><b>Waiting</b><span>Sign in to Microsoft</span></li>
-<li id="s2"><b>Waiting</b><span>Open the shared folder</span></li>
-<li id="s3"><b>Waiting</b><span>Phone saves a line</span></li>
-<li id="s4"><b>Waiting</b><span>Laptop's change reaches the phone</span></li>
-</ol>
-<div id="msg"></div><small id="detail"></small>
-</section>
-<section id="work" hidden>
-<p>What <strong>planner-test.txt</strong> says now:</p>
-<pre id="text"></pre>
-<button id="save">Save a line from the phone</button>
-<button class="sec" id="check">Check for the laptop's change</button>
-</section>
-</main>
-<script>
-const CLIENT="ad5a5b16-65cd-490a-89bf-983b629006cb";
-const AUTH="https://login.microsoftonline.com/consumers/oauth2/v2.0/";
-const G="https://graph.microsoft.com/v1.0";
-const SCOPE="openid profile Files.ReadWrite.All";
-const FILE="planner-test.txt";
-const HERE=location.origin+location.pathname.replace(/index\.html$/,"");
-const $=id=>document.getElementById(id);
-const mark=(id,ok)=>{$(id).className=ok?"ok":"bad";$(id).firstElementChild.textContent=ok?"Done":"Failed"};
-const log=[],say=m=>{$("msg").textContent=m;$("detail").textContent=log.join("\n")};
-const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-const rnd=()=>b64(crypto.getRandomValues(new Uint8Array(32)));
-const utf=s=>new TextEncoder().encode(s);
-let H,base;/* the sign-in is kept in memory only, so closing the page ends it */
-$("link").value=localStorage.getItem("ppLink")||"";
-$("go").onclick=async()=>{
-  const link=$("link").value.trim();
-  let host="";try{const u=new URL(link);if(u.protocol==="https:")host=u.hostname}catch{}
-  if(!/(^|\.)(1drv\.ms|onedrive\.live\.com|onedrive\.com)$/.test(host))return say("Paste the OneDrive link to the shared folder first.");
-  if(!window.isSecureContext||!location.protocol.startsWith("http"))return say("Open this page from its web address, not as a file.");
-  localStorage.setItem("ppLink",link);$("go").disabled=true;
-  /* refresh the phone's saved copy of this address, so coming back from Microsoft opens the current page */
-  try{await fetch(HERE,{cache:"reload"})}catch{}
-  const v=rnd(),st=rnd();sessionStorage.setItem("pp",JSON.stringify({v,st}));
-  const ch=b64(await crypto.subtle.digest("SHA-256",utf(v)));
-  location.assign(AUTH+"authorize?"+new URLSearchParams({client_id:CLIENT,response_type:"code",response_mode:"fragment",redirect_uri:HERE,scope:SCOPE,state:st,code_challenge:ch,code_challenge_method:"S256",prompt:"select_account"}));
-};
-addEventListener("pageshow",()=>{$("go").disabled=false});
-async function call(what,url,opt,missingOk){
-  const r=await fetch(url,opt);if(r.ok)return r;if(missingOk&&r.status===404)return null;
-  let c="";try{const j=await r.json();c=j.error_description||[j.error?.code,j.error?.innerError?.code,j.error?.message].filter(Boolean).join(" ")}catch{}
-  throw new Error(what+": "+r.status+" "+c);
-}
-const tidy=s=>s.replace(/^\uFEFF/,"").replace(/\r\n/g,"\n").trimEnd();
-async function read(){
-  const r=await call("Look for the test file",base+":/"+FILE+":",{headers:H,cache:"no-store"},true);
-  if(!r)return null;
-  const m=await r.json();
-  return tidy(await(await call("Read the test file",m["@microsoft.graph.downloadUrl"],{cache:"no-store"})).text());
-}
-const show=t=>{$("text").textContent=t===null?"(no file yet)":t||"(empty)"};
-/* anything that differs from what this phone last saved came from the laptop */
-function compare(t){
-  const last=localStorage.getItem("ppLast");show(t);
-  if(t!==null&&last!==null&&t!==last){mark("s4",true);say("The laptop's change has reached the phone. Send Claude a screenshot of this page.");return true}
-  return false;
-}
-async function step(id,fn){
-  $("save").disabled=$("check").disabled=true;
-  try{await fn()}catch(e){mark(id,false);log.push(e.message);say("It didn't work. Send Claude a screenshot of this page.")}
-  $("save").disabled=$("check").disabled=false;
-}
-$("save").onclick=()=>step("s3",async()=>{
-  const now=await read(),changed=compare(now);
-  const line="From the phone, "+new Date().toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",second:"2-digit"});
-  const t=(now?now+"\n":"")+line;
-  await call("Save the test file",base+":/"+FILE+":/content",{method:"PUT",headers:{...H,"Content-Type":"text/plain"},body:t.replace(/\n/g,"\r\n")+"\r\n"});
-  const back=await read();show(back);
-  if(back!==t)throw new Error("Read back after saving: the file came back different.");
-  localStorage.setItem("ppLast",t);mark("s3",true);
-  if(!changed)say("Saved from the phone. Now open "+FILE+" in the Planner phone folder on the laptop, add a line and save it. Then tap Check for the laptop's change.");
-});
-$("check").onclick=()=>step("s4",async()=>{if(!compare(await read()))say("No change from the laptop yet. OneDrive can take a minute or two, so try again shortly.")});
-async function back(){
-  const q=new URLSearchParams(location.hash.slice(1));if(!q.has("code")&&!q.has("error"))return;
-  history.replaceState(null,"",HERE);
-  let keep={};try{keep=JSON.parse(sessionStorage.getItem("pp"))||{}}catch{}sessionStorage.removeItem("pp");
-  let at="s1";
-  try{
-    if(!keep.st||q.get("state")!==keep.st)throw new Error("The sign-in didn't come back to the same tab. Press the button again.");
-    if(q.has("error"))throw new Error(q.get("error")+" "+(q.get("error_description")||""));
-    say("Checking…");
-    const tok=await(await call("Finish signing in",AUTH+"token",{method:"POST",body:new URLSearchParams({client_id:CLIENT,grant_type:"authorization_code",code:q.get("code"),redirect_uri:HERE,code_verifier:keep.v,scope:SCOPE})})).json();
-    H={Authorization:"Bearer "+tok.access_token};mark("s1",true);
-    try{const c=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(tok.id_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))));if(c.preferred_username)log.push("Account: "+c.preferred_username)}catch{}
-    at="s2";
-    const d=await(await call("Open the shared folder",G+"/shares/u!"+b64(utf($("link").value.trim()))+"/driveItem",{headers:{...H,Prefer:"redeemSharingLink"}})).json();
-    const it=d.remoteItem||d,drive=it.parentReference?.driveId;
-    if(!it.folder)throw new Error("That link is to a file, not a folder.");
-    if(!drive)throw new Error("Open the shared folder: Microsoft didn't say which OneDrive it is in.");
-    base=G+"/drives/"+encodeURIComponent(drive)+"/items/"+encodeURIComponent(it.id);
-    const mine=await call("Check whose folder it is",G+"/me/drive?$select=id",{headers:H},true);
-    if(mine&&(await mine.json()).id?.toLowerCase()===drive.toLowerCase())throw new Error("This account owns the folder, so it is your normal account. Sign in with the new planner account instead.");
-    log.push("Folder: "+d.name);
-    const seen=compare(await read());mark("s2",true);$("work").hidden=false;
-    if(!seen)say("The folder is open. Tap Save a line from the phone.");
-  }catch(e){mark(at,false);log.push(e.message);say("It didn't work. Send Claude a screenshot of this page.")}
-}
-back();
-</script>
+<header class="top"><div class="bar"><b>Planner</b><button id="status" aria-live="polite"><i></i><span></span></button></div>
+<div class="nav" id="nav"><button class="ib" id="prev" aria-label="Back"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button><div><h1 id="h1"></h1><p id="h2"></p></div><button class="ib" id="next" aria-label="Forward"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button></div></header>
+<div id="body"><main id="main"></main><div id="side"><main id="tasksSide"></main><section id="sheet" hidden role="dialog" aria-modal="true"></section></div></div>
+<nav class="tabs" id="tabs" aria-label="Screens"><button data-tab="day">Day</button><button data-tab="week">Week</button><button data-tab="tasks">Tasks</button></nav>
+<div id="toast" role="status" hidden></div>
+<script src="app.js"></script>
 </body>
 </html>
