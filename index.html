@@ -34,7 +34,7 @@ small{display:block;overflow-wrap:anywhere;color:#5b6375;margin-top:8px}
 <header><h1>Planner phone: sign-in test</h1></header>
 <main>
 <section>
-<p>This checks that the planner can sign in to your personal Microsoft account and save one small test file in your OneDrive. There are no lessons or pupil data in it. (Test version 3)</p>
+<p>This checks that the planner can sign in to your personal Microsoft account and save one small test file in your OneDrive. There are no lessons or pupil data in it. (Test version 4)</p>
 <button id="go">Sign in and test</button>
 </section>
 <section aria-live="polite">
@@ -100,6 +100,7 @@ async function back(){
     at="s2";const body=JSON.stringify({test:"Planner phone",savedAt:new Date().toISOString()});
     const put=u=>({url:u+":/planner-test.json:/content",opt:{method:"PUT",headers:{...H,"Content-Type":"application/json"},body}});
     /* asking for the app folder is what makes OneDrive create it; it can take a moment to appear */
+    const drive=await attempt("Open your OneDrive",GRAPH,{headers:H});if(drive?.driveType)log.push("OneDrive type: "+drive.driveType);
     let dir=null,f=null;
     for(let n=0;n<3&&!dir;n++){if(n)await wait(1500);dir=await attempt("Open the planner's folder",ROOT,{headers:H})}
     if(dir){const x=put(GRAPH+"/items/"+encodeURIComponent(dir.id));f=await attempt("Save by folder",x.url,x.opt)}
