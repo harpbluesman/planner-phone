@@ -34,7 +34,7 @@ small{display:block;overflow-wrap:anywhere;color:#5b6375;margin-top:8px}
 <header><h1>Planner phone: sign-in test</h1></header>
 <main>
 <section>
-<p>This checks that the planner can sign in to your personal Microsoft account and save one small test file in your OneDrive. There are no lessons or pupil data in it. (Test version 4)</p>
+<p>This checks that the planner can sign in to your personal Microsoft account and save one small test file in your OneDrive. There are no lessons or pupil data in it. (Test version 5)</p>
 <button id="go">Sign in and test</button>
 </section>
 <section aria-live="polite">
@@ -46,7 +46,7 @@ small{display:block;overflow-wrap:anywhere;color:#5b6375;margin-top:8px}
 <div id="msg"></div><small id="detail"></small>
 </section>
 <section id="wide" hidden>
-<p><strong>Optional second try.</strong> Some OneDrive accounts refuse the small permission this page asked for. This button asks for a bigger one, which lets the page read and change <strong>all</strong> files in your personal OneDrive while you are signed in. The test only opens the planner's own folder and saves one small file there.</p>
+<p><strong>Optional second try.</strong> Some OneDrive accounts refuse the small permission this page asked for. This button asks for a bigger one, which lets the page read and change <strong>all</strong> files in your personal OneDrive while you are signed in. The test saves one small file in the planner's own folder. If that still fails, it makes a new folder called <strong>Planner phone test</strong> in your OneDrive and saves the file there. It doesn't open or change any of your other files.</p>
 <button class="sec" id="go2">Try with the bigger permission</button>
 </section>
 <section>
@@ -98,13 +98,23 @@ async function back(){
     log.push("Permission given: "+(tok.scope||"not stated").replace(/https:\/\/graph\.microsoft\.com\//g,""));
     try{const c=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(tok.id_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))));if(c.preferred_username)log.push("Account: "+c.preferred_username)}catch{}
     at="s2";const body=JSON.stringify({test:"Planner phone",savedAt:new Date().toISOString()});
-    const put=u=>({url:u+":/planner-test.json:/content",opt:{method:"PUT",headers:{...H,"Content-Type":"application/json"},body}});
+    const put=u=>({url:u+"/planner-test.json:/content",opt:{method:"PUT",headers:{...H,"Content-Type":"application/json"},body}});
     /* asking for the app folder is what makes OneDrive create it; it can take a moment to appear */
     const drive=await attempt("Open your OneDrive",GRAPH,{headers:H});if(drive?.driveType)log.push("OneDrive type: "+drive.driveType);
-    let dir=null,f=null;
-    for(let n=0;n<3&&!dir;n++){if(n)await wait(1500);dir=await attempt("Open the planner's folder",ROOT,{headers:H})}
-    if(dir){const x=put(GRAPH+"/items/"+encodeURIComponent(dir.id));f=await attempt("Save by folder",x.url,x.opt)}
-    if(!f){const x=put(ROOT);f=await attempt("Save by name",x.url,x.opt)}
+    /* GET alone gives 404 on some accounts, so try the other ways to get the app folder made */
+    const json=(method,o)=>({method,headers:{...H,"Content-Type":"application/json"},body:JSON.stringify(o)}),name="Planner";
+    let f=null;const save=async(label,u)=>{const x=put(u);f=await attempt(label,x.url,x.opt);return f};
+    for(const [n,root] of [["A",ROOT],["B","https://graph.microsoft.com/v1.0/drive/special/approot"]]){
+      const dir=await attempt(n+"1 Open folder",root,{headers:H});
+      if(dir&&await save(n+"2 Save by folder",GRAPH+"/items/"+encodeURIComponent(dir.id)+":"))break;
+      if(await save(n+"3 Save by name",root+":"))break;
+      const made=await attempt(n+"4 Make folder by name",root+":/"+name,json("PATCH",{folder:{},"@microsoft.graph.conflictBehavior":"replace"}))
+        ||await attempt(n+"5 Make folder inside",root+"/children",json("POST",{name,folder:{},"@microsoft.graph.conflictBehavior":"fail"}));
+      if(made&&await save(n+"6 Save in new folder",GRAPH+"/items/"+encodeURIComponent(made.id)+":"))break;
+      if(await save(n+"7 Save by name again",root+":"))break;
+    }
+    /* bigger permission only: an ordinary new folder, as the page says beside the button */
+    if(!f&&keep.wide)await save("C Save in an ordinary folder",GRAPH+"/root:/Planner%20phone%20test");
     if(!f){if(!keep.wide)$("wide").hidden=false;throw new Error("")}
     mark("s2",true);
     at="s3";const m=await(await call(GRAPH+"/items/"+encodeURIComponent(f.id),{headers:H},"find the saved file")).json();
