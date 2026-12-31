@@ -32,7 +32,7 @@ small{display:block;overflow-wrap:anywhere;color:#5b6375;margin-top:8px}
 <header><h1>Planner phone: sign-in test</h1></header>
 <main>
 <section>
-<p>This checks that the planner can sign in to your personal Microsoft account and save one small test file in your OneDrive. There are no lessons or pupil data in it.</p>
+<p>This checks that the planner can sign in to your personal Microsoft account and save one small test file in your OneDrive. There are no lessons or pupil data in it. (Test version 2)</p>
 <button id="go">Sign in and test</button>
 </section>
 <section aria-live="polite">
@@ -70,7 +70,7 @@ $("go").onclick=async()=>{
   location.assign(AUTH+"authorize?"+new URLSearchParams({client_id:CLIENT,response_type:"code",response_mode:"fragment",redirect_uri:HERE,scope:SCOPE,state:st,code_challenge:ch,code_challenge_method:"S256",prompt:"select_account"}));
 };
 addEventListener("pageshow",()=>{$("go").disabled=false});
-async function call(url,opt){const r=await fetch(url,opt);if(!r.ok){let t="";try{const j=await r.json();t=j.error_description||j.error?.message||""}catch{}throw new Error(r.status+" "+t)}return r}
+async function call(url,opt,what){const r=await fetch(url,opt);if(!r.ok){let t="";try{const j=await r.json();t=j.error_description||j.error?.message||""}catch{}throw new Error((what?"Trying to "+what+": ":"")+r.status+" "+t)}return r}
 async function back(){
   const q=new URLSearchParams(location.hash.slice(1));if(!q.has("code")&&!q.has("error"))return;
   history.replaceState(null,"",HERE);
@@ -83,7 +83,9 @@ async function back(){
     const tok=await(await call(AUTH+"token",{method:"POST",body:new URLSearchParams({client_id:CLIENT,grant_type:"authorization_code",code:q.get("code"),redirect_uri:HERE,code_verifier:keep.v,scope:SCOPE})})).json();
     const H={Authorization:"Bearer "+tok.access_token};mark("s1",true);
     at="s2";const body=JSON.stringify({test:"Planner phone",savedAt:new Date().toISOString()});
-    const f=await(await call(ROOT+":/planner-test.json:/content",{method:"PUT",headers:{...H,"Content-Type":"application/json"},body})).json();mark("s2",true);
+    /* asking for the app folder is what makes OneDrive create it, so do that before the first save */
+    const dir=await(await call(ROOT,{headers:H},"open the app folder")).json();
+    const f=await(await call("https://graph.microsoft.com/v1.0/me/drive/items/"+encodeURIComponent(dir.id)+":/planner-test.json:/content",{method:"PUT",headers:{...H,"Content-Type":"application/json"},body},"save the file")).json();mark("s2",true);
     at="s3";const m=await(await call("https://graph.microsoft.com/v1.0/me/drive/items/"+encodeURIComponent(f.id),{headers:H})).json();
     const got=await(await call(m["@microsoft.graph.downloadUrl"])).text();
     if(got!==body)throw new Error("The file came back different.");mark("s3",true);
